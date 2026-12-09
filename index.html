@@ -1,99 +1,104 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#201f1d"><title>HEAVARIA — Simulateur de prix</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#201f1d"><title>HEAVARIA — Simulateur de prix</title>
 <style>
-:root{--ink:#201f1d;--muted:#77716b;--line:#e9e3dc;--paper:#faf8f5;--accent:#a77b54;--soft:#f3eee8}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-main{width:min(980px,92%);margin:30px auto 60px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:17px}
-.brand{font-size:20px;letter-spacing:.22em;font-weight:750}.tag{font-size:11px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
-h1{font:400 clamp(34px,6vw,50px)/1.08 Georgia,serif;margin:32px 0 8px}.intro{color:var(--muted);margin:0 0 24px}
-.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:20px}.tab{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:12px 15px;color:var(--muted)}.tab.active{border-bottom-color:var(--accent);color:var(--ink);font-weight:700}
-.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:23px}
-h2{font-size:12px;letter-spacing:.13em;text-transform:uppercase;margin:0 0 19px}
-.field{margin:0 0 15px}.field label,.rangehead{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:650;margin-bottom:6px}
-input[type=text],input[type=number],select{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;background:white;font:inherit;color:var(--ink)}
-input:focus,select:focus{outline:2px solid #d9c2ad;border-color:var(--accent)}
-.hint{font-size:11px;color:var(--muted);margin:5px 0 0}.checkline{display:flex;align-items:center;gap:9px;font-size:13px;margin:6px 0 10px}.checkline input{accent-color:var(--accent)}
-.range{margin:21px 0}.rangehead output{color:var(--accent);font-weight:750}input[type=range]{width:100%;accent-color:var(--accent)}
-.results{background:var(--ink);color:white;border-radius:15px;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
-.results h2{color:#c9c1b8}.price-label{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#c9c1b8}.price{font:clamp(42px,7vw,60px)/1.12 Georgia,serif;margin:7px 0 18px}
-.stat{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #48433e;font-size:13px}.stat strong{font-variant-numeric:tabular-nums;text-align:right}
-.note{font-size:11px;color:#c9c1b8;margin-top:15px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
-button{border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:white;color:var(--ink);font:inherit;cursor:pointer}button:hover{border-color:var(--accent)}
-.primary{background:var(--ink);color:white;border-color:var(--ink)}.download{background:var(--soft)}.hidden{display:none!important}
-.breakdown{display:grid;gap:10px}.breakrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.breakrow strong{text-align:right}
-.tip{padding:13px 15px;background:var(--soft);border-radius:10px;font-size:12px;color:#62584f;margin-top:16px}
+:root{--ink:#24211f;--muted:#77716b;--line:#e8e1d9;--paper:#faf8f5;--accent:#a77b54;--soft:#f3eee8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}main{width:min(1050px,93%);margin:25px auto 55px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{font-weight:800;letter-spacing:.24em;font-size:21px}.tag{font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+h1{font:400 clamp(34px,6vw,50px)/1.08 Georgia,serif;margin:28px 0 7px}.lead{color:var(--muted);margin:0 0 20px}
+.introbox{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px 19px;margin:18px 0 23px}.introbox h2{margin:0 0 7px}.introbox p{margin:0;color:#615b55;font-size:13px}
+.tabs{display:flex;gap:8px;overflow:auto;border-bottom:1px solid var(--line);margin:22px 0 18px}.tab{white-space:nowrap;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:11px 14px;color:var(--muted)}.tab.active{border-bottom-color:var(--accent);color:var(--ink);font-weight:700}
+.layout{display:grid;grid-template-columns:1.08fr .92fr;gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:21px;min-width:0}h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 16px}
+.field{margin:0 0 13px}.field label,.rangehead{display:flex;justify-content:space-between;gap:9px;font-size:13px;font-weight:650;margin-bottom:5px}
+input[type=text],input[type=email],input[type=number],select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;color:var(--ink);font:inherit}input:focus,select:focus{outline:2px solid #d9c2ad;border-color:var(--accent)}
+.hint{font-size:11px;color:var(--muted);margin:4px 0 0}.help{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--soft);color:#795c43;font-size:11px;font-weight:800;cursor:help;position:relative}.help:hover:after{content:attr(data-tip);position:absolute;z-index:4;bottom:22px;left:0;width:220px;padding:9px;background:#24211f;color:white;border-radius:7px;font-size:11px;font-weight:400;letter-spacing:0;text-transform:none}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:12px;margin:8px 0}.check input{accent-color:var(--accent);margin-top:3px}.range{margin:18px 0}.rangehead output{color:var(--accent);font-weight:800}input[type=range]{width:100%;accent-color:var(--accent)}
+.results{background:var(--ink);color:#fff;border-radius:14px;padding:23px;display:flex;flex-direction:column;justify-content:space-between}.results h2{color:#d4ccc4}.eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#c9c1b8}.bigprice{font:clamp(39px,6vw,57px)/1.12 Georgia,serif;margin:7px 0 3px}.oldprice{color:#c9c1b8;text-decoration:line-through;font-size:14px;min-height:20px}.discountnote{font-size:12px;color:#e3c4a6;margin:5px 0 17px}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #49433e;font-size:12px}.stat strong{text-align:right;font-variant-numeric:tabular-nums}.note{font-size:11px;color:#c9c1b8;margin-top:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}button{border:1px solid var(--line);border-radius:8px;padding:10px 13px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}button:hover{border-color:var(--accent)}.dark{background:var(--ink);color:#fff;border-color:var(--ink)}.soft{background:var(--soft)}.hidden{display:none!important}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.breakdown{display:grid;gap:0}.breakrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.breakrow strong{text-align:right}.tip{background:var(--soft);border-radius:9px;padding:12px 14px;font-size:12px;color:#62584f;margin-top:15px}
+.contactgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.contactgrid label{font-size:11px;color:var(--muted)}.contactgrid input{margin-top:4px}
 footer{margin-top:22px;color:var(--muted);font-size:11px}
-@media(max-width:720px){main{margin-top:20px}.layout{grid-template-columns:1fr}.panel,.results{padding:19px}.tabs{overflow:auto}.tab{white-space:nowrap}}
+@media(max-width:740px){main{margin-top:17px}.layout,.cols{grid-template-columns:1fr}.panel,.results{padding:17px}.contactgrid{grid-template-columns:1fr}}
+@media print{body{background:#fff}main{width:100%;margin:0}.tabs,.actions,.no-print,footer{display:none!important}.panel,.results,.introbox{break-inside:avoid;border:1px solid #ddd}.layout{grid-template-columns:1fr 1fr}.results{background:#fff;color:#111}.results h2,.eyebrow,.discountnote,.note{color:#555}.stat{border-color:#ddd}.bigprice{color:#111}.details-print-hidden #breakdown{display:none}}
 </style></head>
 <body><main>
-<header class="top"><div class="brand">HEAVARIA</div><div class="tag">Atelier · Art · Création</div></header>
-<h1>Simulateur de prix</h1><p class="intro">Détermine un prix cohérent pour chacune de tes créations.</p>
-<nav class="tabs" aria-label="Sections"><button class="tab active" id="salesTab" type="button">Fiche de vente</button><button class="tab" id="detailsTab" type="button">Détails des calculs</button></nav>
-<section id="salesView">
-<div class="layout">
-<section class="panel"><h2>1. Informations et coûts</h2>
-<div class="field"><label for="art">Nom de l'œuvre</label><input id="art" type="text" placeholder="Ex. : Toile abstraite"></div>
-<div class="field"><label for="platform">Plateforme de vente</label><select id="platform"><option value="vinted">Vinted</option><option value="direct">Vente directe</option><option value="other">Autre plateforme</option></select></div>
-<div class="field" id="commissionField"><label for="commission">Commission vendeur (%)</label><input id="commission" type="number" min="0" max="99" step=".1" value="0"><p class="hint" id="commissionHint">Vinted ne prélève pas de commission au vendeur particulier.</p></div>
-<div class="field"><label for="material">Matériel (€)</label><input id="material" type="number" min="0" step=".01" value="0"></div>
-<div class="field"><label for="hours">Temps de travail (heures)</label><input id="hours" type="number" min="0" step=".5" value="0"></div>
-<div class="field"><label for="hourly">Valeur d'une heure de travail (€)</label><input id="hourly" type="number" min="0" step=".5" value="10"></div>
+<header><div class="brand">HEAVARIA</div><div class="tag">Art · Atelier · Création</div></header>
+<h1>Simulateur de prix</h1><p class="lead">Calcule le prix de tes toiles, garde une trace de chaque vente et prépare ta fiche client.</p>
+<section class="introbox"><h2>À propos de HEAVARIA</h2><p>HEAVARIA is an artistic project born from a passion for drawing and creativity. Each painting is an original way of expressing a personal vision of the world. The goal is to make original art accessible to different budgets.</p></section>
+<nav class="tabs"><button class="tab active" id="saleTab" type="button">Simulateur</button><button class="tab" id="detailTab" type="button">Détails des calculs</button><button class="tab" id="sheetTab" type="button">Fiche de vente</button><button class="tab" id="contactTab" type="button">Contact HEAVARIA</button></nav>
+<section id="simView"><div class="layout">
+<section class="panel"><h2>1. La toile et ses dimensions</h2>
+<div class="field"><label for="art">Nom du tableau</label><input id="art" type="text" placeholder="Nom de ta création"></div>
+<div class="cols"><div class="field"><label for="size">Format de toile Action</label><select id="size"><option value="custom">Autre format / prix personnalisé</option><option value="0.99" data-size="7 × 7 cm">7 × 7 cm — lot de 2 (0,99 €)</option><option value="1.49" data-size="20 × 20 cm">20 × 20 cm — lot de 2 (1,49 €)</option><option value="0.99" data-size="24 × 30 cm">24 × 30 cm (0,99 €)</option><option value="1.47" data-size="25 × 25 cm">25 × 25 cm — lot de 3 (1,47 €)</option><option value="1.49" data-size="29 × 29 cm">29 × 29 cm (1,49 €)</option><option value="1.49" data-size="30 × 40 cm">30 × 40 cm (1,49 €)</option><option value="2.49" data-size="40 × 50 cm">40 × 50 cm (2,49 €)</option><option value="5.95" data-size="55 × 75 cm">55 × 75 cm (5,95 €)</option></select></div>
+<div class="field"><label for="dimensions">Dimensions affichées</label><input id="dimensions" type="text" placeholder="Ex. 30 × 40 cm"></div></div>
+<div class="field" id="canvasCustom"><label for="canvasCost">Prix de la toile choisie (€)</label><input id="canvasCost" type="number" min="0" step=".01" value="0"><p class="hint">Pour un format non listé, indique le prix payé pour une seule toile, pas le prix du lot.</p></div>
+<h2 style="margin-top:22px">2. Peinture et matériel</h2>
+<div class="field"><label for="paintPack">Pack de peinture acrylique Action (€)</label><input id="paintPack" type="number" min="0" step=".01" value="7.95"><p class="hint">Pack de 48 tubes de 20 ml. Tu le rachètes environ tous les 4 à 5 mois.</p></div>
+<div class="cols"><div class="field"><label for="paintWorks">Nombre de tableaux réalisés avec un pack</label><input id="paintWorks" type="number" min="1" step="1" value="10"><p class="hint">Permet de répartir le prix du pack entre tes créations.</p></div><div class="field"><label for="paintMode">Peinture pour ce tableau</label><select id="paintMode"><option value="share">Répartir le coût du pack</option><option value="new">Je dois racheter un pack entier</option></select></div></div>
+<div class="field"><label for="brushCost">Prix des pinceaux / matériel à racheter (€)</label><input id="brushCost" type="number" min="0" step=".01" value="0"></div>
+<label class="check"><input id="brushReuse" type="checkbox" checked> Je réutilise mes pinceaux et mon matériel (ne pas compter un nouvel achat).</label>
+<div class="field"><label for="varnish">Vernis, finition et consommables pour cette toile (€)</label><input id="varnish" type="number" min="0" step=".01" value="0"></div>
 <div class="field"><label for="other">Autres frais (€)</label><input id="other" type="number" min="0" step=".01" value="0"></div>
-<div class="field"><label for="shipping">Participation aux frais d'envoi payée par toi (€)</label><input id="shipping" type="number" min="0" step=".01" value="0"><p class="hint">À renseigner uniquement si tu prends une partie ou la totalité des frais d'envoi à ta charge. Sinon, laisse 0 €.</p></div>
-<div class="range"><div class="rangehead"><label for="margin">Marge souhaitée</label><output id="marginOut">30 %</output></div><input id="margin" type="range" min="0" max="90" step="5" value="30"></div>
-<div class="range"><div class="rangehead"><label for="negotiation">Réserve pour négociation</label><output id="negOut">5 %</output></div><input id="negotiation" type="range" min="0" max="20" step="1" value="5"></div>
-<div class="actions"><button id="reset" type="button">Réinitialiser</button><button class="download" id="simpleDownload" type="button">Télécharger le récapitulatif simple</button></div>
+<h2 style="margin-top:22px">3. Temps et vente</h2>
+<div class="cols"><div class="field"><label for="hours">Temps de travail (heures)</label><input id="hours" type="number" min="0" step=".5" value="0"></div><div class="field"><label for="hourly">Valeur d'une heure (€)</label><input id="hourly" type="number" min="0" step=".5" value="10"></div></div>
+<div class="field"><label for="platform">Plateforme de vente</label><select id="platform"><option value="vinted">Vinted</option><option value="direct">Vente directe</option><option value="other">Autre plateforme</option></select></div>
+<div class="field"><label for="commission">Commission vendeur (%)</label><input id="commission" type="number" min="0" max="99" step=".1" value="0"><p class="hint" id="feeHint">Vinted ne prélève normalement pas de commission au vendeur particulier. Vérifie les conditions applicables à ton compte.</p></div>
+<div class="field"><label for="shipping">Frais d'envoi payés par toi (€)</label><input id="shipping" type="number" min="0" step=".01" value="0"><p class="hint">Sur Vinted, l'envoi est généralement payé par l'acheteur. Mets un montant uniquement si tu prends une partie des frais à ta charge.</p></div>
+<div class="range"><div class="rangehead"><label for="margin">Marge souhaitée <span class="help" data-tip="Part de bénéfice visée après avoir couvert tes coûts et la commission.">i</span></label><output id="marginOut">30 %</output></div><input id="margin" type="range" min="0" max="100" step="5" value="30"></div>
+<div class="range"><div class="rangehead"><label for="negotiation">Réserve pour négociation <span class="help" data-tip="Ajoute une petite réserve au prix affiché pour pouvoir accepter une négociation sans passer sous ton prix cible.">i</span></label><output id="negOut">5 %</output></div><input id="negotiation" type="range" min="0" max="20" step="1" value="5"></div>
+<h2 style="margin-top:22px">4. Remise</h2>
+<label class="check"><input id="launch" type="checkbox"> Activer la remise de lancement de 50 %.</label>
+<div class="range"><div class="rangehead"><label for="discount">Remise appliquée au client <span class="help" data-tip="La remise est appliquée au prix conseillé affiché. Décoche la remise de lancement pour choisir ton propre pourcentage.">i</span></label><output id="discountOut">0 %</output></div><input id="discount" type="range" min="0" max="80" step="5" value="50"></div>
+<div class="actions"><button id="reset" type="button">Réinitialiser</button><button class="soft" id="simplePdf" type="button">Fiche simple · PDF</button><button class="soft" id="fullPdf" type="button">Fiche détaillée · PDF</button></div>
 </section>
-<section class="results" aria-live="polite"><div><h2>2. Ton prix de vente</h2><div class="price-label">Prix conseillé à afficher</div><div class="price" id="displayPrice">0,00 €</div></div><div>
-<div class="stat"><span>Coût total de création</span><strong id="totalCost">0,00 €</strong></div>
-<div class="stat"><span>Prix minimum (sans marge)</span><strong id="minimum">0,00 €</strong></div>
-<div class="stat"><span>Prix cible (avant négociation)</span><strong id="target">0,00 €</strong></div>
-<div class="stat"><span>Bénéfice estimé au prix cible</span><strong id="profit">0,00 €</strong></div>
-<p class="note" id="explain">Ajoute tes coûts pour obtenir une estimation. Les frais d'envoi ne sont comptés que si tu les paies.</p>
-</div></section></div></section>
-<section id="detailsView" class="panel hidden"><h2>Détail du calcul</h2><p class="intro">Cette partie est séparée de ta fiche de vente pour garder l'écran principal simple.</p>
-<div class="breakdown" id="breakdown"></div>
-<div class="tip">Le prix minimum couvre les coûts et la commission éventuelle, sans bénéfice. Le prix cible ajoute la marge souhaitée. Le prix conseillé ajoute une réserve pour pouvoir négocier sans descendre sous ton prix cible.</div>
-<div class="actions"><button class="download" id="detailedDownload" type="button">Télécharger le calcul détaillé</button><button id="backTab" type="button">Retour à la fiche de vente</button></div></section>
-<footer>HEAVARIA · Estimations indicatives. Vérifie toujours les frais réellement appliqués par ta plateforme et les conditions de vente.</footer>
+<section class="results" aria-live="polite"><div><h2>Prix de vente conseillé</h2><div class="eyebrow">Prix final pour le client</div><div class="bigprice" id="finalPrice">0,00 €</div><div class="oldprice" id="beforeDiscount"></div><div class="discountnote" id="discountNote"></div></div><div>
+<div class="stat"><span>Coût total de création</span><strong id="costTotal">0,00 €</strong></div><div class="stat"><span>Prix minimum sans marge</span><strong id="minimum">0,00 €</strong></div><div class="stat"><span>Prix cible avant remise</span><strong id="target">0,00 €</strong></div><div class="stat"><span>Bénéfice estimé après remise</span><strong id="profit">0,00 €</strong></div><div class="stat"><span>Format sélectionné</span><strong id="sizeResult">À préciser</strong></div>
+<p class="note" id="resultNote">Renseigne les coûts pour calculer le prix de ta création.</p></div></section></div></section>
+<section id="detailView" class="panel hidden"><h2>Détails des calculs</h2><div id="breakdown" class="breakdown"></div><div class="tip">Le coût de peinture est réparti sur le nombre de tableaux réalisés avec un pack de 48 tubes. Si tu dois racheter un pack entier pour cette création, choisis cette option. Les remises diminuent le prix payé par le client et donc le bénéfice réalisé.</div><div class="actions"><button class="soft" id="detailPdf" type="button">Imprimer les détails / PDF</button><button id="backSim" type="button">Retour au simulateur</button></div></section>
+<section id="sheetView" class="panel hidden"><h2>Fiche de vente / commande</h2><p class="hint">Ces informations seront ajoutées au récapitulatif téléchargeable.</p>
+<div class="cols"><div class="field"><label for="recipient">Destinataire / nom du client</label><input id="recipient" type="text" placeholder="Nom du client"></div><div class="field"><label for="saleDate">Date de la commande</label><input id="saleDate" type="date"></div><div class="field"><label for="saleStatus">Statut</label><select id="saleStatus"><option>En préparation</option><option>À confirmer</option><option>Payée</option><option>Expédiée</option><option>Livrée</option></select></div><div class="field"><label for="saleNotes">Notes / demande particulière</label><input id="saleNotes" type="text" placeholder="Couleurs, personnalisation, etc."></div></div>
+<div class="tip">La fiche reprend automatiquement le nom du tableau, ses dimensions, le prix final et les détails de vente calculés dans le simulateur.</div><div class="actions"><button class="dark" id="downloadSheet" type="button">Télécharger la fiche de vente (.txt)</button><button class="soft" id="sheetPdf" type="button">Imprimer / enregistrer en PDF</button></div></section>
+<section id="contactView" class="panel hidden"><h2>Contacter HEAVARIA</h2><p class="intro">Retrouve ici les coordonnées à partager avec tes clients. Remplace les champs par tes vrais comptes et adresse de contact.</p><div class="contactgrid"><div><label for="vinted">Compte Vinted</label><input id="vinted" type="text" placeholder="Ton compte Vinted"></div><div><label for="instagram">Instagram</label><input id="instagram" type="text" placeholder="Ton Instagram"></div><div><label for="email">E-mail</label><input id="email" type="email" placeholder="Ton adresse e-mail"></div></div><div class="actions"><button class="soft" id="copyContact" type="button">Copier les coordonnées</button></div></section>
+<footer>HEAVARIA · Les prix des toiles Action sont ceux renseignés dans le simulateur et peuvent évoluer en magasin. Les calculs sont des estimations : adapte-les à tes dépenses réelles.</footer>
 </main>
 <script>
-const ids=['art','platform','commission','material','hours','hourly','other','shipping','margin','negotiation'];
-const el=id=>document.getElementById(id);
-const num=id=>Math.max(0,Number(el(id).value)||0);
-const euro=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number.isFinite(n)?n:0);
-let last={};
-function calculate(){
- const platform=el('platform').value;
- const fee=platform==='vinted'||platform==='direct'?0:Math.min(99,num('commission'))/100;
- if(platform==='vinted'||platform==='direct'){el('commission').value='0';el('commission').disabled=true;el('commissionHint').textContent=platform==='vinted'?'Vinted ne prélève pas de commission au vendeur particulier.':'Aucune commission : vente directe.'}
- else{el('commission').disabled=false;el('commissionHint').textContent='Saisis le pourcentage réellement prélevé sur ta vente.'}
- const material=num('material'),labor=num('hours')*num('hourly'),other=num('other'),shipping=num('shipping');
- const cost=material+labor+other+shipping,margin=Math.min(90,num('margin'))/100,reserve=num('negotiation')/100;
- const minimum=cost/(1-fee),target=cost/((1-fee)*(1-margin)),displayed=target*(1+reserve);
- const net=target*(1-fee),profit=net-cost;
- el('marginOut').textContent=el('margin').value+' %';el('negOut').textContent=el('negotiation').value+' %';
- el('displayPrice').textContent=euro(displayed);el('totalCost').textContent=euro(cost);el('minimum').textContent=euro(minimum);el('target').textContent=euro(target);el('profit').textContent=euro(profit);
- el('explain').textContent=cost===0?'Ajoute tes coûts pour obtenir une estimation.':'Le prix conseillé inclut '+(reserve*100)+' % de réserve de négociation. La participation à l’envoi est incluse uniquement si tu as saisi un montant.';
- last={art:el('art').value||'Création',platform:platform==='vinted'?'Vinted':platform==='direct'?'Vente directe':'Autre plateforme',fee,material,labor,other,shipping,cost,margin,reserve,minimum,target,displayed,profit,net};
- el('breakdown').innerHTML=[
- ['Matériel',euro(material)],['Main-d’œuvre ('+num('hours')+' h × '+euro(num('hourly'))+')',euro(labor)],['Autres frais',euro(other)],['Participation à l’envoi payée par toi',euro(shipping)],['Coût total',euro(cost)],['Commission vendeur', (fee*100).toLocaleString('fr-FR')+' %'],['Prix minimum',euro(minimum)],['Prix cible avec marge de '+(margin*100)+' %',euro(target)],['Bénéfice estimé au prix cible',euro(profit)],['Réserve de négociation', (reserve*100)+' %'],['Prix conseillé à afficher',euro(displayed)]
- ].map(([a,b])=>'<div class="breakrow"><span>'+a+'</span><strong>'+b+'</strong></div>').join('');
+const $=id=>document.getElementById(id), num=id=>Math.max(0,Number($(id).value)||0), money=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number.isFinite(n)?n:0);
+let calc={};
+function update(){
+ const s=$('size'), opt=s.options[s.selectedIndex], isCustom=s.value==='custom';
+ $('canvasCustom').classList.toggle('hidden',!isCustom);
+ $('dimensions').value=isCustom?$('dimensions').value:(opt.dataset.size||'');
+ const canvas=isCustom?num('canvasCost'):Number(s.value);
+ const paintCost=$('paintMode').value==='new'?num('paintPack'):num('paintPack')/Math.max(1,num('paintWorks'));
+ const brush=$('brushReuse').checked?0:num('brushCost');
+ const labor=num('hours')*num('hourly'), other=num('varnish')+num('other'), shipping=num('shipping');
+ const fee=$('platform').value==='vinted'||$('platform').value==='direct'?0:Math.min(99,num('commission'))/100;
+ $('commission').disabled=$('platform').value!=='other';
+ if($('platform').value!=='other')$('commission').value='0';
+ $('feeHint').textContent=$('platform').value==='vinted'?'Vinted : les frais de port sont généralement payés par l’acheteur et le vendeur particulier ne paie normalement pas de commission.':'Saisis la commission réellement prélevée si ta plateforme en applique une.';
+ const cost=canvas+paintCost+brush+labor+other+shipping, margin=Math.min(100,num('margin'))/100, reserve=num('negotiation')/100;
+ const minimum=cost/(1-fee), target=cost/((1-fee)*(1-margin*.999999)), listPrice=target*(1+reserve);
+ const discount=$('launch').checked?50:num('discount'), final=listPrice*(1-discount/100), profit=final*(1-fee)-cost;
+ $('discount').disabled=$('launch').checked; $('discountOut').textContent=discount+' %'; $('marginOut').textContent=$('margin').value+' %'; $('negOut').textContent=$('negotiation').value+' %';
+ $('finalPrice').textContent=money(final);$('beforeDiscount').textContent=discount?money(listPrice):'';$('discountNote').textContent=discount?'Remise de '+discount+' % · économie de '+money(listPrice-final):'Aucune remise appliquée';
+ $('costTotal').textContent=money(cost);$('minimum').textContent=money(minimum);$('target').textContent=money(target);$('profit').textContent=money(profit);$('sizeResult').textContent=$('dimensions').value||'À préciser';
+ $('resultNote').textContent=profit<0?'Attention : avec cette remise, le prix final est inférieur au coût total.':'Le bénéfice est estimé après déduction des coûts et de la commission, en tenant compte de la remise.';
+ calc={art:$('art').value||'Création',dimensions:$('dimensions').value||'Non précisées',canvas,paintCost,brush,labor,other,shipping,cost,fee,margin,reserve,minimum,target,listPrice,discount,final,profit,paintPack:num('paintPack'),paintWorks:num('paintWorks'),paintMode:$('paintMode').value,platform:$('platform').value};
+ const rows=[['Toile Action ('+calc.dimensions+')',money(canvas)],['Peinture acrylique Action (48 × 20 ml)',money(paintCost)],['Pinceaux / matériel à racheter',money(brush)],['Main-d’œuvre ('+num('hours')+' h × '+money(num('hourly'))+')',money(labor)],['Vernis et autres frais',money(other)],['Participation à l’envoi',money(shipping)],['Coût total',money(cost)],['Commission plateforme', (fee*100)+' %'],['Prix minimum',money(minimum)],['Marge souhaitée',($('margin').value)+' %'],['Prix cible',money(target)],['Réserve de négociation',($('negotiation').value)+' %'],['Prix affiché avant remise',money(listPrice)],['Remise client',discount+' %'],['Prix final client',money(final)],['Bénéfice estimé après remise',money(profit)]];
+ $('breakdown').innerHTML=rows.map(([a,b])=>'<div class="breakrow"><span>'+a+'</span><strong>'+b+'</strong></div>').join('');
 }
-function summary(detailed){
- const lines=['HEAVARIA — '+last.art,'Plateforme : '+last.platform,'Prix conseillé à afficher : '+euro(last.displayed),'Prix cible : '+euro(last.target),'Prix minimum : '+euro(last.minimum)];
- if(detailed)lines.push('','DÉTAIL DES COÛTS','Matériel : '+euro(last.material),'Main-d’œuvre : '+euro(last.labor),'Autres frais : '+euro(last.other),'Envoi payé par toi : '+euro(last.shipping),'Coût total : '+euro(last.cost),'Commission vendeur : '+(last.fee*100)+' %','Marge souhaitée : '+(last.margin*100)+' %','Bénéfice estimé : '+euro(last.profit),'Réserve de négociation : '+(last.reserve*100)+' %');
- return lines.join('\n');
-}
-function download(detailed){calculate();const blob=new Blob([summary(detailed)],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='HEAVARIA-'+(detailed?'calcul-detaille':'recapitulatif')+'.txt';a.click();URL.revokeObjectURL(url)}
-ids.forEach(id=>el(id).addEventListener('input',calculate));
-el('platform').addEventListener('change',calculate);
-el('reset').addEventListener('click',()=>{el('art').value='';el('platform').value='vinted';el('commission').value=0;el('material').value=0;el('hours').value=0;el('hourly').value=10;el('other').value=0;el('shipping').value=0;el('margin').value=30;el('negotiation').value=5;calculate()});
-el('simpleDownload').addEventListener('click',()=>download(false));el('detailedDownload').addEventListener('click',()=>download(true));
-function show(which){const sales=which==='sales';el('salesView').classList.toggle('hidden',!sales);el('detailsView').classList.toggle('hidden',sales);el('salesTab').classList.toggle('active',sales);el('detailsTab').classList.toggle('active',!sales)}
-el('salesTab').addEventListener('click',()=>show('sales'));el('detailsTab').addEventListener('click',()=>{calculate();show('details')});el('backTab').addEventListener('click',()=>show('sales'));
-calculate();
+function detailsText(){return ['HEAVARIA — FICHE DE PRIX','Tableau : '+calc.art,'Dimensions : '+calc.dimensions,'Plateforme : '+calc.platform,'','COÛTS','Toile : '+money(calc.canvas),'Peinture Action répartie : '+money(calc.paintCost),'Pinceaux / matériel : '+money(calc.brush),'Main-d’œuvre : '+money(calc.labor),'Vernis et autres frais : '+money(calc.other),'Envoi payé par la vendeuse : '+money(calc.shipping),'Coût total : '+money(calc.cost),'','CALCUL DU PRIX','Prix minimum : '+money(calc.minimum),'Prix cible : '+money(calc.target),'Prix affiché avant remise : '+money(calc.listPrice),'Remise : '+calc.discount+' %','Prix final : '+money(calc.final),'Bénéfice estimé : '+money(calc.profit)].join('\n')}
+function sheetText(){return ['HEAVARIA — FICHE DE VENTE','Tableau : '+calc.art,'Dimensions : '+calc.dimensions,'Destinataire : '+($('recipient').value||'Non renseigné'),'Date : '+($('saleDate').value||'Non renseignée'),'Statut : '+$('saleStatus').value,'Notes : '+($('saleNotes').value||'Aucune'),'Plateforme : '+calc.platform,'Prix final client : '+money(calc.final),'Remise appliquée : '+calc.discount+' %',''].concat(detailsText()).join('\n')}
+function download(text,name){const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function printPage(detailed){update();$('detailView').classList.toggle('hidden',!detailed);$('simView').classList.remove('hidden');$('sheetView').classList.add('hidden');$('contactView').classList.add('hidden');document.body.classList.toggle('details-print-hidden',!detailed);window.print();document.body.classList.remove('details-print-hidden')}
+['art','size','dimensions','canvasCost','paintPack','paintWorks','paintMode','brushCost','brushReuse','varnish','other','hours','hourly','platform','commission','shipping','margin','negotiation','launch','discount'].forEach(id=>$(id).addEventListener('input',update));
+$('size').addEventListener('change',()=>{const o=$('size').options[$('size').selectedIndex];if(o.dataset.size)$('dimensions').value=o.dataset.size;update()});
+$('platform').addEventListener('change',update);
+$('launch').addEventListener('change',()=>{if($('launch').checked)$('discount').value=50;update()});
+$('reset').addEventListener('click',()=>{['art','dimensions','recipient','saleNotes'].forEach(id=>$(id).value='');$('size').value='custom';$('canvasCost').value=0;$('paintPack').value=7.95;$('paintWorks').value=10;$('paintMode').value='share';$('brushCost').value=0;$('brushReuse').checked=true;$('varnish').value=0;$('other').value=0;$('hours').value=0;$('hourly').value=10;$('platform').value='vinted';$('commission').value=0;$('shipping').value=0;$('margin').value=30;$('negotiation').value=5;$('launch').checked=false;$('discount').value=50;update()});
+function show(id){['simView','detailView','sheetView','contactView'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',({'simView':'saleTab','detailView':'detailTab','sheetView':'sheetTab','contactView':'contactTab'}[id])===b.id));update()}
+$('saleTab').onclick=()=>show('simView');$('detailTab').onclick=()=>show('detailView');$('sheetTab').onclick=()=>show('sheetView');$('contactTab').onclick=()=>show('contactView');$('backSim').onclick=()=>show('simView');
+$('simplePdf').onclick=()=>printPage(false);$('fullPdf').onclick=()=>printPage(true);$('detailPdf').onclick=()=>printPage(true);$('sheetPdf').onclick=()=>{show('sheetView');window.print()};$('downloadSheet').onclick=()=>{update();download(sheetText(),'HEAVARIA-fiche-vente.txt')};
+$('copyContact').onclick=()=>{const t='HEAVARIA\nSales platform: '+($('vinted').value||'Your Vinted account')+'\nInstagram: '+($('instagram').value||'Your Instagram')+'\nContact: '+($('email').value||'Your email');navigator.clipboard?.writeText(t).then(()=>alert('Coordonnées copiées.')).catch(()=>alert(t))};
+update();
 </script></body></html>
