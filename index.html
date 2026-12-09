@@ -49,15 +49,15 @@ footer{margin-top:22px;color:var(--muted);font-size:11px}
 <h2 style="margin-top:22px">4. Remise</h2>
 <label class="check"><input id="launch" type="checkbox"> Activer la remise de lancement de 50 %.</label>
 <div class="range"><div class="rangehead"><label for="discount">Remise appliquée au client <span class="help" data-tip="La remise est appliquée au prix conseillé affiché. Décoche la remise de lancement pour choisir ton propre pourcentage.">i</span></label><output id="discountOut">0 %</output></div><input id="discount" type="range" min="0" max="80" step="5" value="0"></div>
-<div class="actions"><button id="reset" type="button">Réinitialiser</button><button class="soft" id="simplePdf" type="button">Fiche simple · PDF</button><button class="soft" id="fullPdf" type="button">Fiche détaillée · PDF</button></div>
+<div class="actions"><button id="reset" type="button">Réinitialiser</button><button class="soft" id="simplePdf" type="button">Imprimer fiche simple</button><button class="soft" id="fullPdf" type="button">Imprimer fiche détaillée</button></div>
 </section>
 <section class="results" aria-live="polite"><div><h2>Prix de vente conseillé</h2><div class="eyebrow">Prix final pour le client</div><div class="bigprice" id="finalPrice">0,00 €</div><div class="oldprice" id="beforeDiscount"></div><div class="discountnote" id="discountNote"></div></div><div>
 <div class="stat"><span>Coût total de création</span><strong id="costTotal">0,00 €</strong></div><div class="stat"><span>Prix minimum sans marge</span><strong id="minimum">0,00 €</strong></div><div class="stat"><span>Prix cible avant remise</span><strong id="target">0,00 €</strong></div><div class="stat"><span>Bénéfice estimé après remise</span><strong id="profit">0,00 €</strong></div><div class="stat"><span>Format sélectionné</span><strong id="sizeResult">À préciser</strong></div>
 <p class="note" id="resultNote">Renseigne les coûts pour calculer le prix de ta création.</p></div></section></div></section>
-<section id="detailView" class="panel hidden"><h2>Détails des calculs</h2><div id="breakdown" class="breakdown"></div><div class="tip">Le coût de peinture est réparti sur le nombre de tableaux réalisés avec un pack de 48 tubes. Si tu dois racheter un pack entier pour cette création, choisis cette option. Les remises diminuent le prix payé par le client et donc le bénéfice réalisé.</div><div class="actions"><button class="soft" id="detailPdf" type="button">Imprimer les détails / PDF</button><button id="backSim" type="button">Retour au simulateur</button></div></section>
+<section id="detailView" class="panel hidden"><h2>Détails des calculs</h2><div id="breakdown" class="breakdown"></div><div class="tip">Le coût de peinture est réparti sur le nombre de tableaux réalisés avec un pack de 48 tubes. Si tu dois racheter un pack entier pour cette création, choisis cette option. Les remises diminuent le prix payé par le client et donc le bénéfice réalisé.</div><div class="actions"><button class="soft" id="detailPdf" type="button">Imprimer les détails</button><button class="soft" id="detailDownloadPdf" type="button">Télécharger la fiche de prix · PDF</button><button class="soft" id="detailDownloadPng" type="button">Télécharger la fiche de prix · PNG</button><button id="backSim" type="button">Retour au simulateur</button></div></section>
 <section id="sheetView" class="panel hidden"><h2>Fiche de vente / commande</h2><p class="hint">Ces informations seront ajoutées au récapitulatif téléchargeable.</p>
 <div class="cols"><div class="field"><label for="recipient">Destinataire / nom du client</label><input id="recipient" type="text" placeholder="Nom du client"></div><div class="field"><label for="saleDate">Date de la commande</label><input id="saleDate" type="date"></div><div class="field"><label for="saleStatus">Statut</label><select id="saleStatus"><option>En préparation</option><option>À confirmer</option><option>Payée</option><option>Expédiée</option><option>Livrée</option></select></div><div class="field"><label for="saleNotes">Notes / demande particulière</label><input id="saleNotes" type="text" placeholder="Couleurs, personnalisation, etc."></div></div>
-<div class="tip">La fiche reprend automatiquement le nom du tableau, ses dimensions, le prix final et les détails de vente calculés dans le simulateur.</div><div class="actions"><button class="dark" id="downloadSheet" type="button">Télécharger la fiche de vente (.txt)</button><button class="soft" id="sheetPdf" type="button">Imprimer / enregistrer en PDF</button></div></section>
+<div class="tip">La fiche reprend automatiquement le nom du tableau, ses dimensions, le prix final et les détails de vente calculés dans le simulateur.</div><div class="actions"><button class="dark" id="sheetDownloadPdf" type="button">Télécharger la fiche client · PDF</button><button class="soft" id="sheetDownloadPng" type="button">Télécharger la fiche client · PNG</button><button class="soft" id="downloadSheet" type="button">Télécharger le récapitulatif (.txt)</button><button class="soft" id="sheetPdf" type="button">Imprimer la fiche</button></div></section>
 <section id="contactView" class="panel hidden"><h2>Contacter HEAVARIA</h2><p class="intro">Retrouve ici les coordonnées à partager avec tes clients. Remplace les champs par tes vrais comptes et adresse de contact.</p><div class="contactgrid"><div><label for="vinted">Compte Vinted</label><input id="vinted" type="text" placeholder="Ton compte Vinted"></div><div><label for="instagram">Instagram</label><input id="instagram" type="text" placeholder="Ton Instagram"></div><div><label for="email">E-mail</label><input id="email" type="email" placeholder="Ton adresse e-mail"></div></div><div class="actions"><button class="soft" id="copyContact" type="button">Copier les coordonnées</button></div></section>
 <footer>HEAVARIA · Les prix des toiles Action sont ceux renseignés dans le simulateur et peuvent évoluer en magasin. Les calculs sont des estimations : adapte-les à tes dépenses réelles.</footer>
 </main>
@@ -91,6 +91,100 @@ function detailsText(){return ['HEAVARIA — FICHE DE PRIX','Tableau : '+calc.ar
 function sheetText(){return ['HEAVARIA — FICHE DE VENTE','Tableau : '+calc.art,'Dimensions : '+calc.dimensions,'Destinataire : '+($('recipient').value||'Non renseigné'),'Date : '+($('saleDate').value||'Non renseignée'),'Statut : '+$('saleStatus').value,'Notes : '+($('saleNotes').value||'Aucune'),'Plateforme : '+calc.platform,'Prix final client : '+money(calc.final),'Remise appliquée : '+calc.discount+' %',''].concat(detailsText()).join('\n')}
 function download(text,name){const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 function printPage(detailed){update();$('detailView').classList.toggle('hidden',!detailed);$('simView').classList.remove('hidden');$('sheetView').classList.add('hidden');$('contactView').classList.add('hidden');document.body.classList.toggle('details-print-hidden',!detailed);window.print();document.body.classList.remove('details-print-hidden')}
+
+function clientLines(){
+ return [
+  ['HEAVARIA','FICHE CLIENT / COMMANDE'],
+  ['',''],
+  ['ŒUVRE',calc.art],
+  ['Dimensions',calc.dimensions],
+  ['Client',$('recipient').value||'Non renseigné'],
+  ['Date',$('saleDate').value||'Non renseignée'],
+  ['Statut',$('saleStatus').value],
+  ['Plateforme',calc.platform==='vinted'?'Vinted':calc.platform==='direct'?'Vente directe':'Autre plateforme'],
+  ['Notes',$('saleNotes').value||'Aucune'],
+  ['',''],
+  ['PRIX DE VENTE',''],
+  ['Remise appliquée',calc.discount+' %'],
+  ['Prix final à régler',money(calc.final)],
+  ['',''],
+  ['Merci pour votre commande !','HEAVARIA · Art · Atelier · Création']
+ ];
+}
+function priceLines(detailed){
+ const a=[
+  ['HEAVARIA','FICHE DE PRIX'],
+  ['',''],
+  ['Œuvre',calc.art],
+  ['Dimensions',calc.dimensions],
+  ['Plateforme',calc.platform==='vinted'?'Vinted':calc.platform==='direct'?'Vente directe':'Autre plateforme'],
+  ['',''],
+  ['PRIX DE VENTE',''],
+  ['Prix minimum',money(calc.minimum)],
+  ['Prix cible',money(calc.target)],
+  ['Prix affiché avant remise',money(calc.listPrice)],
+  ['Remise client',calc.discount+' %'],
+  ['Prix final client',money(calc.final)]
+ ];
+ if(detailed)a.push(['',''],['DÉTAIL DES COÛTS',''],['Toile (coût unitaire)',money(calc.canvas)],['Peinture Action répartie',money(calc.paintCost)],['Pinceaux / matériel',money(calc.brush)],['Main-d’œuvre',money(calc.labor)],['Vernis et autres frais',money(calc.other)],['Envoi payé par la vendeuse',money(calc.shipping)],['Coût total',money(calc.cost)],['Commission plateforme',(calc.fee*100)+' %'],['Marge souhaitée',Math.round(calc.margin*100)+' %'],['Réserve de négociation',Math.round(calc.reserve*100)+' %'],['Bénéfice estimé après remise',money(calc.profit)]);
+ return a;
+}
+function drawExportCanvas(lines){
+ const canvas=document.createElement('canvas');canvas.width=1240;canvas.height=1754;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#faf8f5';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='#24211f';ctx.fillRect(72,72,1096,8);
+ ctx.fillStyle='#24211f';ctx.font='bold 43px Georgia';ctx.fillText('HEAVARIA',82,150);
+ ctx.fillStyle='#a77b54';ctx.font='bold 23px Arial';ctx.fillText(lines[0][1]||'',82,205);
+ ctx.strokeStyle='#e8e1d9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(82,240);ctx.lineTo(1158,240);ctx.stroke();
+ let y=300;
+ for(let i=1;i<lines.length;i++){
+  const [label,value]=lines[i];
+  if(!label&&!value){y+=24;continue;}
+  if(!value && /^(ŒUVRE|PRIX DE VENTE|DÉTAIL DES COÛTS)$/.test(label)){
+   ctx.fillStyle='#a77b54';ctx.font='bold 22px Arial';ctx.fillText(label,82,y);y+=43;continue;
+  }
+  if(!value && label){ctx.fillStyle='#24211f';ctx.font='bold 22px Arial';ctx.fillText(label,82,y);y+=38;continue;}
+  ctx.fillStyle='#77716b';ctx.font='23px Arial';ctx.fillText(String(label),84,y);
+  ctx.fillStyle='#24211f';ctx.font='bold 24px Arial';
+  const max=650;let text=String(value||'');while(ctx.measureText(text).width>max&&text.length>3)text=text.slice(0,-2)+'…';
+  ctx.textAlign='right';ctx.fillText(text,1150,y);ctx.textAlign='left';
+  ctx.strokeStyle='#e8e1d9';ctx.beginPath();ctx.moveTo(82,y+17);ctx.lineTo(1158,y+17);ctx.stroke();y+=59;
+  if(y>1510)break;
+ }
+ ctx.fillStyle='#77716b';ctx.font='18px Arial';ctx.fillText('HEAVARIA · Art · Atelier · Création',82,1660);
+ return canvas;
+}
+function saveBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function canvasToPdfBlob(canvas){
+ return canvas.toBlob(jpeg=>{
+  if(!jpeg)return;
+  jpeg.arrayBuffer().then(buf=>{
+   const jpg=new Uint8Array(buf),enc=new TextEncoder(),chunks=[],offsets=[0];let pos=0;
+   const add=(part)=>{const u=typeof part==='string'?enc.encode(part):part;chunks.push(u);pos+=u.length;};
+   add('%PDF-1.4\n%HEAVARIA\n');
+   const obj=(n,s)=>{offsets[n]=pos;add(n+' 0 obj\n'+s+'\nendobj\n');};
+   obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+   obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+   obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+   offsets[4]=pos;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');add(jpg);add('\nendstream\nendobj\n');
+   const stream='q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n';obj(5,'<< /Length '+enc.encode(stream).length+' >>\nstream\n'+stream+'endstream');
+   const xref=pos;add('xref\n0 6\n0000000000 65535 f \n');
+   for(let i=1;i<=5;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+   add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+   const total=chunks.reduce((n,x)=>n+x.length,0),out=new Uint8Array(total);let at=0;for(const x of chunks){out.set(x,at);at+=x.length;}
+   saveBlob(new Blob([out],{type:'application/pdf'}),'HEAVARIA-fiche.pdf');
+  });
+ },'image/jpeg',0.94);
+}
+function exportDocument(type,format){
+ update();
+ const lines=type==='client'?clientLines():priceLines(type==='detailed');
+ const canvas=drawExportCanvas(lines);
+ const base=type==='client'?'HEAVARIA-fiche-client':type==='detailed'?'HEAVARIA-fiche-prix-detaillee':'HEAVARIA-fiche-prix';
+ if(format==='png')canvas.toBlob(blob=>{if(blob)saveBlob(blob,base+'.png');},'image/png');
+ else canvasToPdfBlob(canvas);
+}
+
 ['art','size','dimensions','canvasCost','paintPack','paintWorks','paintMode','brushCost','brushReuse','varnish','other','hours','hourly','platform','commission','shipping','margin','negotiation','launch','discount'].forEach(id=>$(id).addEventListener('input',update));
 $('size').addEventListener('change',()=>{const o=$('size').options[$('size').selectedIndex];if(o.dataset.size)$('dimensions').value=o.dataset.size;update()});
 $('platform').addEventListener('change',update);
@@ -98,7 +192,7 @@ $('launch').addEventListener('change',()=>{if($('launch').checked)$('discount').
 $('reset').addEventListener('click',()=>{['art','dimensions','recipient','saleNotes'].forEach(id=>$(id).value='');$('size').value='custom';$('canvasCost').value=0;$('paintPack').value=7.95;$('paintWorks').value=10;$('paintMode').value='share';$('brushCost').value=0;$('brushReuse').checked=true;$('varnish').value=0;$('other').value=0;$('hours').value=0;$('hourly').value=10;$('platform').value='vinted';$('commission').value=0;$('shipping').value=0;$('margin').value=30;$('negotiation').value=5;$('launch').checked=false;$('discount').value=0;update()});
 function show(id){['simView','detailView','sheetView','contactView'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',({'simView':'saleTab','detailView':'detailTab','sheetView':'sheetTab','contactView':'contactTab'}[id])===b.id));update()}
 $('saleTab').onclick=()=>show('simView');$('detailTab').onclick=()=>show('detailView');$('sheetTab').onclick=()=>show('sheetView');$('contactTab').onclick=()=>show('contactView');$('backSim').onclick=()=>show('simView');
-$('simplePdf').onclick=()=>printPage(false);$('fullPdf').onclick=()=>printPage(true);$('detailPdf').onclick=()=>printPage(true);$('sheetPdf').onclick=()=>{show('sheetView');window.print()};$('downloadSheet').onclick=()=>{update();download(sheetText(),'HEAVARIA-fiche-vente.txt')};
+$('simplePdf').onclick=()=>printPage(false);$('fullPdf').onclick=()=>printPage(true);$('detailPdf').onclick=()=>printPage(true);$('sheetPdf').onclick=()=>{show('sheetView');window.print()};$('downloadSheet').onclick=()=>{update();download(sheetText(),'HEAVARIA-recapitulatif-commande.txt')};$('detailDownloadPdf').onclick=()=>exportDocument('detailed','pdf');$('detailDownloadPng').onclick=()=>exportDocument('detailed','png');$('sheetDownloadPdf').onclick=()=>exportDocument('client','pdf');$('sheetDownloadPng').onclick=()=>exportDocument('client','png');
 $('copyContact').onclick=()=>{const t='HEAVARIA\nSales platform: '+($('vinted').value||'Your Vinted account')+'\nInstagram: '+($('instagram').value||'Your Instagram')+'\nContact: '+($('email').value||'Your email');navigator.clipboard?.writeText(t).then(()=>alert('Coordonnées copiées.')).catch(()=>alert(t))};
 update();
 </script></body></html>
