@@ -86,7 +86,9 @@ function purgeOld(){const now=Date.now();data.cancelled=data.cancelled.filter(x=
 function openModal(id){$(id).classList.add('open')}function closeModal(id){$(id).classList.remove('open')}
 function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));}
 function statusClass(s){if(['Expédiée','Prête'].includes(s))return 'green';if(['En attente de paiement','À confirmer'].includes(s))return 'red';if(['En création','À créer','À expédier'].includes(s))return 'blue';return ''}
-function payState(o){return Number(o.paidAmount)>=Number(o.price)?'Payée':Number(o.paidAmount)>0?'Partiellement payée':'En attente de paiement'}\nfunction monthAfter(date){const d=new Date(date);d.setMonth(d.getMonth()+1);return d}\nfunction dateAfterMonth(date){return monthAfter(date).toISOString().slice(0,10)}
+function payState(o){return Number(o.paidAmount)>=Number(o.price)?'Payée':Number(o.paidAmount)>0?'Partiellement payée':'En attente de paiement'}
+function monthAfter(date){const d=new Date(date);d.setMonth(d.getMonth()+1);return d}
+function dateAfterMonth(date){return monthAfter(date).toISOString().slice(0,10)}
 function dateFr(s){if(!s)return '—';const d=new Date(s+'T12:00:00');return isNaN(d)?s:d.toLocaleDateString('fr-FR')}
 function fullName(o){return (o.firstName+' '+o.lastName).trim()}
 function render(){
