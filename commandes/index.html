@@ -128,8 +128,10 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.
 document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)closeModal(b.id)}));
 ['orderSearch','orderStatusFilter','orderTypeFilter'].forEach(id=>$(id).addEventListener('input',render));
 window.editOrder=editOrder;window.cancelOrder=cancelOrder;window.finishOrder=finishOrder;window.editReservation=editReservation;window.convertReservation=convertReservation;window.deleteReservation=deleteReservation;
-function gate(){const saved=localStorage.getItem(PINKEY),pin=$('pin').value;if(!saved){if(pin.length<4){$('lockError').textContent='Choisis un code d’au moins 4 chiffres.';return}localStorage.setItem(PINKEY,pin);$('lockTitle').textContent='Ton espace est prêt';}else if(pin!==saved){$('lockError').textContent='Code incorrect. Réessaie.';return}$('lock').style.display='none';$('pin').value='';load()}
-if(localStorage.getItem(PINKEY)){$('lockTitle').textContent='Bon retour chez HEAVARIA';$('lockText').textContent='Entre ton code personnel pour accéder à ton carnet de commandes.'}
+const ACCESS_CODE='1702';
+function gate(){const pin=$('pin').value;if(pin!==ACCESS_CODE){$('lockError').textContent='Code incorrect. Réessaie.';return}$('lock').style.display='none';$('pin').value='';load()}
+$('lockTitle').textContent='Espace privé HEAVARIA';
+$('lockText').textContent='Entre ton code personnel pour accéder à ton carnet de commandes.'
 $('unlock').onclick=gate;$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')gate()});$('lockNow').onclick=()=>{$('lock').style.display='flex';$('pin').value='';$('lockError').textContent='';$('lockTitle').textContent='Espace verrouillé';$('lockText').textContent='Entre ton code personnel pour accéder à ton carnet de commandes.'};
 render();
 </script></body></html>
