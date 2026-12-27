@@ -77,6 +77,7 @@ async function drainIntroAudio(){
  if(!introSoundAllowed||introAudioBusy||!introAudioQueue.length)return;
  const item=introAudioQueue.shift();introAudioBusy=true;
  const audio=item.url?new Audio(item.url):introMonaTrack;
+ if(!item.url&&audio.readyState===0)await new Promise(resolve=>audio.addEventListener('loadedmetadata',resolve,{once:true}));
  if(!item.url)audio.currentTime=item.start;
  let done=false;
  const finish=()=>{if(done)return;done=true;audio.pause();audio.ontimeupdate=null;introAudioBusy=false;drainIntroAudio();};
