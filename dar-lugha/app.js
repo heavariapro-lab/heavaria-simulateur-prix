@@ -93,12 +93,115 @@ function getPersonalizedMonaName(){
  .then(blob=>blob.size>1000?URL.createObjectURL(blob):null)
  .catch(e=>{console.warn('Mona voice unavailable',e);return null;});
 }
-function intro(){const el=$('#intro');if(!el)return;let ended=false;function finish(){if(ended)return;ended=true;el.classList.add('done');try{sessionStorage.setItem('darLughaIntroSeen','1')}catch(e){}}$('#skipIntro').addEventListener('click',finish);
+function intro(){
+ const el=$('#intro');if(!el)return;
+ let ended=false,raf=0,resizeHandler=null;
+ function finish(){if(ended)return;ended=true;if(raf)cancelAnimationFrame(raf);if(resizeHandler)removeEventListener('resize',resizeHandler);el.classList.add('done');try{sessionStorage.setItem('darLughaIntroSeen','1')}catch(e){}}
+ $('#skipIntro').addEventListener('click',finish);
  const soundButton=$('#enableIntroSound');
  if(soundButton)soundButton.addEventListener('click',()=>{introSoundAllowed=true;soundButton.classList.add('hidden');drainIntroAudio();});
  const nameAudioPromise=getPersonalizedMonaName();
  introSoundAllowed=true;queueIntroClip(1,2);
-if(reduced||window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}if(window.THREE){try{const canvas=$('#scene'),renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x08162e,0);const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x08162e,9,24);const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,80);camera.position.set(0,1.2,10);scene.add(new THREE.HemisphereLight(0xc9dcff,0x382344,1.8));const key=new THREE.DirectionalLight(0xffdca0,2.7);key.position.set(-4,7,5);scene.add(key);const gold=new THREE.MeshStandardMaterial({color:0xc9aa70,metalness:.48,roughness:.36}),blue=new THREE.MeshStandardMaterial({color:0x173b78,roughness:.5}),tile=new THREE.MeshStandardMaterial({color:0x3d7899,roughness:.55});const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x172b49,roughness:.8}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.5;scene.add(floor);const arch=new THREE.Group();scene.add(arch);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.9,.13,12,64,Math.PI),gold);ring.position.y=.95;arch.add(ring);for(const x of [-1.9,1.9]){const col=new THREE.Mesh(new THREE.BoxGeometry(.25,4.7,.35),gold);col.position.set(x,.7,0);arch.add(col);const cap=new THREE.Mesh(new THREE.BoxGeometry(.42,.18,.48),tile);cap.position.set(x,2.95,0);arch.add(cap);}const left=new THREE.Group();left.position.set(0,.6,.05);const lm=new THREE.Mesh(new THREE.BoxGeometry(1.85,3.8,.18),blue);lm.position.x=.925;left.position.set(-1.85,.6,.05);left.add(lm);arch.add(left);const right=new THREE.Group();right.position.set(1.85,.6,.05);const rm=new THREE.Mesh(new THREE.BoxGeometry(1.85,3.8,.18),blue);rm.position.x=-.925;right.add(rm);arch.add(right);for(let row=0;row<4;row++)for(let col=0;col<4;col++){const deco=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.07),(row+col)%2?gold:tile);deco.position.set(-1.35+col*.9,-.85+row*.88,.16);arch.add(deco);}const sideMat=new THREE.MeshStandardMaterial({color:0x10264b,roughness:.9});for(const x of [-4,4]){const wall=new THREE.Mesh(new THREE.BoxGeometry(1.6,6,.5),sideMat);wall.position.set(x,1,-1);scene.add(wall);}let start=performance.now();function animate(t){if(ended)return;const p=Math.min(1,(t-start)/4300),ease=1-Math.pow(1-p,3);left.rotation.y=-ease*1.25;right.rotation.y=ease*1.25;camera.position.z=10-ease*4.6;camera.position.y=1.2+Math.sin(p*Math.PI)*.22;camera.lookAt(0,.7,0);renderer.render(scene,camera);if(p<1)requestAnimationFrame(animate);else{setTimeout(finish,350);queueIntroClip(2,3);nameAudioPromise.then(queuePersonalizedName);}}requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});}catch(e){setTimeout(finish,4800);}}else setTimeout(finish,4800);setTimeout(finish,5500);}
+ if(reduced||window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
+ if(!window.THREE){el.classList.add('intro-fallback');setTimeout(finish,5600);return;}
+ try{
+  const canvas=$('#scene');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setClearColor(0x08162e,1);
+  if('outputColorSpace'in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;
+  if('toneMapping'in renderer){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;}
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x08162e);scene.fog=new THREE.Fog(0x08162e,13,35);
+  const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(0,1.35,12);
+  scene.add(new THREE.HemisphereLight(0xdce9ff,0x382344,2.1));
+  const moon=new THREE.DirectionalLight(0xffe3ad,3.2);moon.position.set(-5,9,7);scene.add(moon);
+  const warm=new THREE.PointLight(0xffbd68,2.2,15);warm.position.set(0,3,-4);scene.add(warm);
+  const gold=new THREE.MeshStandardMaterial({color:0xd3b477,metalness:.68,roughness:.27});
+  const blue=new THREE.MeshStandardMaterial({color:0x12356c,metalness:.16,roughness:.38});
+  const blue2=new THREE.MeshStandardMaterial({color:0x24558b,metalness:.12,roughness:.4});
+  const turquoise=new THREE.MeshStandardMaterial({color:0x3f9a9a,metalness:.32,roughness:.32});
+  const ivory=new THREE.MeshStandardMaterial({color:0xe8d8b7,roughness:.6});
+  const dark=new THREE.MeshStandardMaterial({color:0x0d1d39,roughness:.9});
+  const floorMat=new THREE.MeshStandardMaterial({color:0x17345c,metalness:.22,roughness:.28});
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,48),floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-1.65,-9);scene.add(floor);
+  const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(18,42),dark);ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,5.2,-9);scene.add(ceiling);
+  const wallMat=new THREE.MeshStandardMaterial({color:0x142d52,roughness:.82});
+  for(const x of [-5.5,5.5]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.5,7,30),wallMat);wall.position.set(x,1.7,-8);scene.add(wall);}
+  // Repeating zellige floor inlays create visible depth and perspective.
+  for(let z=2;z>-27;z-=2.2)for(let x=-4.4;x<=4.4;x+=2.2){
+   const tile=new THREE.Mesh(new THREE.BoxGeometry(1.72,.035,1.72),((Math.round(z*10)+Math.round(x*10))%3===0)?turquoise:blue2);
+   tile.position.set(x,-1.61,z);scene.add(tile);
+   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.34,0),gold);star.scale.set(1,.12,1);star.position.set(x,-1.56,z);scene.add(star);
+  }
+  // Repeating arches and columns along the riad corridor.
+  for(let z=-5;z>-25;z-=6){
+   for(const x of [-4.7,4.7]){
+    const pillar=new THREE.Mesh(new THREE.BoxGeometry(.48,4.5,.58),ivory);pillar.position.set(x,.45,z);scene.add(pillar);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(.78,.28,.82),gold);base.position.set(x,-1.7,z);scene.add(base);
+    const capital=new THREE.Mesh(new THREE.BoxGeometry(.78,.3,.82),gold);capital.position.set(x,2.72,z);scene.add(capital);
+   }
+   const archGroup=new THREE.Group();archGroup.position.set(0,1.45,z);
+   const curve=new THREE.Mesh(new THREE.TorusGeometry(4.65,.12,10,64,Math.PI),gold);curve.rotation.z=Math.PI;archGroup.add(curve);scene.add(archGroup);
+  }
+  // Monumental entrance portal.
+  const portal=new THREE.Group();portal.position.set(0,.35,0);scene.add(portal);
+  const outer=new THREE.Mesh(new THREE.BoxGeometry(4.65,5.3,.55),gold);outer.position.y=.35;portal.add(outer);
+  const inner=new THREE.Mesh(new THREE.BoxGeometry(4.22,4.95,.58),blue);inner.position.set(0,.35,.3);portal.add(inner);
+  const archCurve=new THREE.Mesh(new THREE.TorusGeometry(2.12,.16,16,72,Math.PI),gold);archCurve.position.set(0,2.78,.42);portal.add(archCurve);
+  for(const x of [-2.16,2.16]){const jamb=new THREE.Mesh(new THREE.BoxGeometry(.28,4.8,.65),gold);jamb.position.set(x,.25,.42);portal.add(jamb);}
+  // Two hinged, thick doors with raised geometric ornament.
+  const left=new THREE.Group();left.position.set(-2.02,.35,.68);portal.add(left);
+  const right=new THREE.Group();right.position.set(2.02,.35,.68);portal.add(right);
+  function doorLeaf(group,sign){
+   const panel=new THREE.Mesh(new THREE.BoxGeometry(2,4.55,.24),blue);panel.position.x=sign*1;group.add(panel);
+   const inset=new THREE.Mesh(new THREE.BoxGeometry(1.62,4.12,.08),blue2);inset.position.set(sign*1,.0,.17);group.add(inset);
+   for(let r=0;r<5;r++)for(let c=0;c<2;c++){
+    const motif=new THREE.Mesh(new THREE.OctahedronGeometry(.29,0),(r+c)%2?gold:turquoise);
+    motif.scale.set(1,1.2,.35);motif.position.set(sign*(.55+c*.88),-1.65+r*.82,.25);group.add(motif);
+   }
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,4.25,.1),gold);rail.position.set(sign*1,.0,.24);group.add(rail);
+   const handle=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),gold);handle.position.set(sign*.2,.0,.31);group.add(handle);
+  }
+  doorLeaf(left,1);doorLeaf(right,-1);
+  // Hanging lanterns down the corridor.
+  const lanterns=[];
+  for(const z of [-3,-9,-15,-21]){
+   const g=new THREE.Group();g.position.set(0,3.65,z);scene.add(g);
+   const chain=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.55,8),gold);chain.position.y=.48;g.add(chain);
+   const body=new THREE.Mesh(new THREE.OctahedronGeometry(.48,0),new THREE.MeshStandardMaterial({color:0xc99c55,metalness:.75,roughness:.25,emissive:0x6a3d12,emissiveIntensity:.3}));body.scale.set(.78,1.1,.78);g.add(body);
+   const lamp=new THREE.PointLight(0xffc777,1.4,8);lamp.position.y=-.2;g.add(lamp);lanterns.push(g);
+  }
+  // Floating dust glints in the warm light.
+  const dustGeo=new THREE.BufferGeometry(),dustCount=180,dustPos=new Float32Array(dustCount*3);
+  for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-.5)*9;dustPos[i*3+1]=Math.random()*5-1;dustPos[i*3+2]=-Math.random()*24;}
+  dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xf1d49a,size:.045,transparent:true,opacity:.8}));scene.add(dust);
+  const start=performance.now(),duration=6200;
+  function animate(now){
+   if(ended)return;
+   const p=Math.min(1,(now-start)/duration),open=Math.min(1,Math.max(0,(p-.12)/.42)),ease=1-Math.pow(1-open,3);
+   left.rotation.y=-ease*1.48;right.rotation.y=ease*1.48;
+   const travel=Math.max(0,(p-.28)/.72);
+   camera.position.z=12-travel*10.4;camera.position.y=1.35+Math.sin(p*Math.PI)*.12;
+   camera.lookAt(0,.45,-2.8-travel*7);
+   lanterns.forEach((g,i)=>{g.rotation.y=Math.sin(now*.0008+i)*.12;g.rotation.z=Math.sin(now*.001+i)*.025;});
+   dust.rotation.y=now*.000025;
+   renderer.render(scene,camera);
+   if(p<1)raf=requestAnimationFrame(animate);
+   else{queueIntroClip(2,3);nameAudioPromise.then(queuePersonalizedName);setTimeout(finish,900);}
+  }
+  raf=requestAnimationFrame(animate);
+  resizeHandler=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);};
+  addEventListener('resize',resizeHandler);
+ }catch(e){
+  console.error('DAR LUGHA 3D intro:',e);
+  el.classList.add('intro-fallback');
+  const title=$('.intro-brand');if(title)title.style.animation='brandIn 1s .8s forwards';
+  setTimeout(()=>{queueIntroClip(2,3);nameAudioPromise.then(queuePersonalizedName);finish();},5600);
+ }
+ setTimeout(finish,9000);
+}
 try{if(sessionStorage.getItem('darLughaIntroSeen'))$('#intro').classList.add('done');else intro();}catch(e){intro();}
 updateProfile();updateHome();renderLevels();renderChapters();showFlashcard();setTimerText();
 window.addEventListener('beforeunload',()=>{if(recognition)recognition.stop();if('speechSynthesis'in window)speechSynthesis.cancel();});
