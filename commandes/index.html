@@ -141,9 +141,24 @@ function downloadCompletedSheet(id){
  const selected=data.completed.find(x=>x.id===id);if(!selected)return;
  const items=selected.lotId?data.completed.filter(x=>x.lotId===selected.lotId):[selected];
  const total=items.reduce((sum,x)=>sum+Number(x.price||0),0),received=items.reduce((sum,x)=>sum+Number(x.paidReceived??x.price??0),0);
- const rows=items.map(x=>'<tr><td>'+esc(x.artName)+'</td><td>'+esc(x.kind)+'</td><td>'+euro(x.price)+'</td><td>'+euro(x.paidReceived??x.price)+'</td><td>'+dateFr(x.orderDate)+'</td></tr>').join('');
- const html='<!doctype html><html lang="fr"><meta charset="utf-8"><title>Fiche HEAVARIA - '+esc(fullName(selected))+'</title><style>body{font:15px Arial,sans-serif;color:#222;max-width:900px;margin:40px auto;padding:0 24px}h1{letter-spacing:3px}h2{margin-top:32px}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:12px;border:1px solid #ddd;text-align:left}th{background:#f4f0e9}.meta{line-height:1.9}.total{margin-top:24px;padding:18px;background:#f7f4ef;border-radius:8px}.muted{color:#777;font-size:12px}</style><h1>HEAVARIA</h1><h2>Fiche de vente'+(selected.lotId?' · Lot':'')+'</h2><div class="meta"><b>Client :</b> '+esc(fullName(selected))+'<br><b>Canal :</b> '+esc(selected.channel||'—')+' '+esc(selected.channelDetail||'')+'<br><b>Commande passée le :</b> '+dateFr(selected.orderDate)+'<br><b>Terminée le :</b> '+dateFr((selected.completedAt||'').slice(0,10))+'</div><table><thead><tr><th>Création vendue</th><th>Type</th><th>Prix</th><th>Montant reçu</th><th>Date commande</th></tr></thead><tbody>'+rows+'</tbody></table><div class="total"><b>Total vente : '+euro(total)+'</b><br><b>Total reçu : '+euro(received)+'</b></div><p class="muted">Document généré depuis le carnet de commandes HEAVARIA.</p></html>';
- const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='HEAVARIA-fiche-'+(selected.lotId?'lot-':'commande-')+String(selected.id).slice(-8)+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const makePdf=()=>{
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),left=18,right=192;
+  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text('HEAVARIA',left,22);
+  doc.setFontSize(15);doc.text('Fiche de vente'+(selected.lotId?' - Lot':''),left,34);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);
+  const meta=[['Client',fullName(selected)],['Canal',((selected.channel||'—')+' '+(selected.channelDetail||'')).trim()],['Commande passée le',dateFr(selected.orderDate)],['Terminée le',dateFr((selected.completedAt||'').slice(0,10))]];
+  let y=46;meta.forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(k+' :',left,y);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(String(v||'—'),right-65),left+48,y);y+=9});
+  y+=5;doc.setFont('helvetica','bold');doc.text('Créations vendues',left,y);y+=7;
+  const body=items.map(x=>[String(x.artName||'—'),String(x.kind||'—'),euro(x.price),euro(x.paidReceived??x.price),dateFr(x.orderDate)]);
+  doc.autoTable({startY:y,head:[['Création','Type','Prix','Reçu','Date']],body,styles:{font:'helvetica',fontSize:8,cellPadding:3,overflow:'linebreak'},headStyles:{fillColor:[238,232,220],textColor:[45,45,45]},columnStyles:{2:{halign:'right'},3:{halign:'right'}}});
+  y=doc.lastAutoTable.finalY+14;if(y>265){doc.addPage();y=22}
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Total vente : '+euro(total),left,y);doc.text('Total reçu : '+euro(received),left,y+8);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('Document généré depuis le carnet de commandes HEAVARIA.',left,285);
+  doc.save('HEAVARIA-fiche-'+(selected.lotId?'lot-':'commande-')+String(selected.id).slice(-8)+'.pdf');
+ };
+ if(window.jspdf?.jsPDF&&window.jspdf.jsPDF.API.autoTable){makePdf();return}
+ const load=(src)=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=reject;document.head.appendChild(el)});
+ Promise.resolve().then(async()=>{if(!window.jspdf?.jsPDF)await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js');makePdf()}).catch(err=>{console.error(err);alert('Le téléchargement PDF a échoué. Vérifie ta connexion puis réessaie.')});
 }
 function updateAttachmentField(){const custom=$('orderKind').value==='Toile personnalisée';$('attachmentField').style.display=custom?'block':'none';$('inspirationField').style.display=custom?'block':'none'}
 function updateInspirationMode(){$('inspirationImage').disabled=$('noInspiration').checked}
