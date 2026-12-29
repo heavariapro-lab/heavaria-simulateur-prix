@@ -35,6 +35,7 @@ footer{color:var(--muted);font-size:10px;margin-top:28px}
 <div class="statcard"><span class="label">Commandes actives</span><strong id="statOrders">0</strong><small>À traiter ou en cours</small></div>
 <div class="statcard"><span class="label">Réservations</span><strong id="statReservations">0</strong><small>En attente de confirmation</small></div>
 <div class="statcard"><span class="label">Paiements attendus</span><strong id="statDue">0,00 €</strong><small>Sur les commandes actives</small></div>
+ <div class="statcard"><span class="label">Paiement reçu</span><strong id="statReceived">0,00 €</strong><small>Total encaissé sur les commandes actives</small></div>
 <div class="statcard"><span class="label">À expédier</span><strong id="statShip">0</strong><small>Créations prêtes à partir</small></div>
 </div>
 <div class="toolbar"><h2>Derniers mouvements</h2><div class="tools"><button class="btn primary" id="quickOrder">＋ Nouvelle commande</button><button class="btn warm" id="quickReservation">＋ Réservation</button></div></div>
@@ -110,6 +111,7 @@ function render(){
  purgeOld();$('cancelCount').textContent=data.cancelled.length?'('+data.cancelled.length+')':'';
  $('statOrders').textContent=data.orders.length;$('statReservations').textContent=data.reservations.length;
  $('statDue').textContent=euro(data.orders.reduce((a,o)=>a+Math.max(0,Number(o.price)-paidForOrder(o)),0));
+  $('statReceived').textContent=euro(data.orders.reduce((a,o)=>a+paidForOrder(o),0));
  $('statShip').textContent=data.orders.filter(o=>['Prête','À expédier'].includes(o.status)).length;
  const recent=[...data.orders].sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).slice(0,5);
  $('recentRows').innerHTML=recent.map(o=>'<tr><td><span class="client">'+esc(fullName(o))+'</span><span class="sub">'+dateFr(o.orderDate)+'</span></td><td>'+esc(o.artName)+'<span class="sub">'+esc(o.kind)+'</span></td><td><span class="pill '+statusClass(o.status)+'">'+esc(o.status)+'</span></td><td>'+esc(payState(o))+'</td><td>'+euro(o.price)+'</td></tr>').join('');
@@ -120,7 +122,7 @@ function render(){
  if(groupOrdersByClient){
   const groups=new Map();
   orders.forEach(o=>{const key=(fullName(o)||'Client sans nom').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toLowerCase();if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
-  $('orderRows').innerHTML=[...groups.values()].map(items=>{const total=items.reduce((s,o)=>s+Number(o.price||0),0),paid=items.reduce((s,o)=>s+Number(o.paidAmount||0),0);return `<tr class="customer-group"><td colspan="7"><strong>${esc(fullName(items[0]))}</strong><span class="sub">${items.length} commande(s) · Total : ${euro(total)} · Déjà payé : ${euro(paid)}</span></td></tr>`+items.map(orderRow).join('')}).join('');
+  $('orderRows').innerHTML=[...groups.values()].map(items=>{const total=items.reduce((s,o)=>s+Number(o.price||0),0),paid=items.reduce((s,o)=>s+paidForOrder(o),0);return `<tr class="customer-group"><td colspan="7"><strong>${esc(fullName(items[0]))}</strong><span class="sub">${items.length} commande(s) · Total : ${euro(total)} · Déjà payé : ${euro(paid)}</span></td></tr>`+items.map(orderRow).join('')}).join('');
  }else{$('orderRows').innerHTML=orders.map(orderRow).join('')}
  $('groupOrders').textContent=groupOrdersByClient?'Commandes regroupées par client ✓':'Afficher par client';
  $('orderEmpty').style.display=orders.length?'none':'block';
