@@ -24,7 +24,7 @@ footer{color:var(--muted);font-size:10px;margin-top:28px}
 .print-title{display:none}
 </style></head>
 <body>
-<div class="lock" id="lock"><div class="lock-card"><div class="lock-logo">H</div><div class="eyebrow">Espace privé · Atelier</div><h1 id="lockTitle">Bienvenue chez HEAVARIA</h1><p id="lockText">Crée un code personnel pour protéger l'accès à ton carnet de commandes sur cet appareil.</p><input class="control" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off"><div class="lock-error" id="lockError"></div><button class="btn primary" style="width:100%" id="unlock">Accéder à mon espace</button><div class="notice">Espace privé local : tes données sont enregistrées dans ce navigateur. Ce code d'accès n'est pas une authentification sécurisée en ligne.</div></div></div>
+<div class="lock" id="lock"><div class="lock-card"><div class="lock-logo">H</div><div class="eyebrow">Espace privé · Atelier</div><h1 id="lockTitle">Bienvenue chez HEAVARIA</h1><p id="lockText">Crée un code personnel pour protéger l'accès à ton carnet de commandes sur cet appareil.</p><input class="control" id="loginEmail" type="email" autocomplete="email" placeholder="Adresse e-mail" value="inesrochdy6@gmail.com"><div class="lock-error" id="lockError"></div><button class="btn primary" style="width:100%" id="unlock">Recevoir mon lien de connexion</button><div class="notice" id="authNotice">Connexion sécurisée par e-mail. Le lien reçu ouvrira ton carnet HEAVARIA et synchronisera tes données entre tes appareils.</div></div></div>
 <div class="shell" id="app">
 <header><div class="brand"><div class="monogram">H</div><div><div class="wordmark">HEAVARIA</div><div class="submark">Art · Atelier · Création</div></div></div><div class="header-right"><span>Carnet privé de l'atelier</span><button class="btn small" id="lockNow">Verrouiller</button></div></header>
 <div class="print-title eyebrow">HEAVARIA · Carnet de commandes</div>
@@ -76,12 +76,21 @@ footer{color:var(--muted);font-size:10px;margin-top:28px}
 <div class="field full"><label for="resNotes">Notes</label><textarea class="control" id="resNotes" placeholder="Date de retour prévue, demande du client…"></textarea></div>
 </div><div class="notice">Aucun paiement n'est enregistré automatiquement : la réservation sert simplement à suivre la toile mise de côté.</div><div class="modal-actions"><button type="button" class="btn" data-close="reservationModal">Annuler</button><button class="btn primary" type="submit">Enregistrer la réservation</button></div></form></div></div>
 <div class="modal-backdrop" id="cancelModal"><div class="modal"><div class="modal-top"><h2>Annuler cette commande</h2><button class="close" data-close="cancelModal">×</button></div><input type="hidden" id="cancelId"><div class="field"><label for="cancelReason">Motif de l'annulation *</label><textarea class="control" id="cancelReason" required placeholder="Ex. annulation demandée par le client, absence de paiement…"></textarea></div><p class="hint">La commande sera déplacée dans l'onglet « Annulations » pendant un mois.</p><div class="modal-actions"><button class="btn" data-close="cancelModal">Retour</button><button class="btn danger" id="confirmCancel">Confirmer l'annulation</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://anhaqhpncvqzrvqcuxrf.supabase.co";
+const SUPABASE_KEY="sb_publishable_vUOwbzACYGpBx9AJn66d2w_mz4UeLAQ";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,cloudReady=false,remoteUpdate=false,saveTimer=null,workspaceChannel=null;
 const $=id=>document.getElementById(id), KEY='heavaria_orders_v1', PINKEY='heavaria_pin_v1';
 let data={orders:[],reservations:[],cancelled:[]};let conversionReservationId=null;let groupOrdersByClient=true;
 const today=()=>new Date().toISOString().slice(0,10), euro=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number(n)||0), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');data={orders:d.orders||[],reservations:d.reservations||[],cancelled:d.cancelled||[]}}catch(e){} purgeOld();save()}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');data={orders:d.orders||[],reservations:d.reservations||[],cancelled:d.cancelled||[]}}catch(e){data={orders:[],reservations:[],cancelled:[]}}purgeOld();render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render();if(cloudReady&&!remoteUpdate){clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,450)}}
+async function saveCloud(){if(!currentUser||!cloudReady)return;const snapshot=JSON.parse(JSON.stringify(data));const {error}=await supabaseClient.from('heavaria_workspace').upsert({owner_id:currentUser.id,payload:snapshot,updated_at:new Date().toISOString()},{onConflict:'owner_id'});if(error){console.error('HEAVARIA cloud save:',error);$('lockError').textContent='Synchronisation impossible : '+error.message}}
+async function activateSession(session){if(!session?.user)return;currentUser=session.user;$('lock').style.display='none';$('lockError').textContent='';cloudReady=false;loadLocal();const {data:row,error}=await supabaseClient.from('heavaria_workspace').select('payload').eq('owner_id',currentUser.id).maybeSingle();if(error){$('lock').style.display='flex';$('lockError').textContent='Impossible de charger les données : '+error.message;return}if(row?.payload){remoteUpdate=true;data={orders:row.payload.orders||[],reservations:row.payload.reservations||[],cancelled:row.payload.cancelled||[]};localStorage.setItem(KEY,JSON.stringify(data));render();remoteUpdate=false}else{cloudReady=true;await saveCloud()}cloudReady=true;if(workspaceChannel)await supabaseClient.removeChannel(workspaceChannel);workspaceChannel=supabaseClient.channel('heavaria-workspace-'+currentUser.id).on('postgres_changes',{event:'*',schema:'public',table:'heavaria_workspace',filter:'owner_id=eq.'+currentUser.id},payload=>{if(payload.new?.payload){remoteUpdate=true;data={orders:payload.new.payload.orders||[],reservations:payload.new.payload.reservations||[],cancelled:payload.new.payload.cancelled||[]};localStorage.setItem(KEY,JSON.stringify(data));render();remoteUpdate=false}}).subscribe()}
+async function sendLoginLink(){const email=$('loginEmail').value.trim();if(!email){$('lockError').textContent='Entre ton adresse e-mail.';return}$('unlock').disabled=true;$('unlock').textContent='Envoi…';const {error}=await supabaseClient.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.href}});$('unlock').disabled=false;$('unlock').textContent='Renvoyer le lien de connexion';$('lockError').textContent=error?error.message:'Lien envoyé ! Consulte ta boîte mail et ouvre le lien sur cet appareil.'}
+async function resumeSession(){if(currentUser){$('lock').style.display='none';return}await sendLoginLink()}
 function purgeOld(){const now=Date.now();data.cancelled=data.cancelled.filter(x=>monthAfter(x.cancelledAt).getTime()>now)}
 function openModal(id){$(id).classList.add('open')}function closeModal(id){$(id).classList.remove('open')}
 function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));}
@@ -137,10 +146,9 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.
 document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)closeModal(b.id)}));
 ['orderSearch','orderStatusFilter','orderTypeFilter'].forEach(id=>$(id).addEventListener('input',render));
 window.editOrder=editOrder;window.cancelOrder=cancelOrder;window.finishOrder=finishOrder;window.editReservation=editReservation;window.convertReservation=convertReservation;window.deleteReservation=deleteReservation;
-const ACCESS_CODE='1702';
-function gate(){const pin=$('pin').value;if(pin!==ACCESS_CODE){$('lockError').textContent='Code incorrect. Réessaie.';return}$('lock').style.display='none';$('pin').value='';load()}
 $('lockTitle').textContent='Espace privé HEAVARIA';
-$('lockText').textContent='Entre ton code personnel pour accéder à ton carnet de commandes.'
-$('unlock').onclick=gate;$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')gate()});$('lockNow').onclick=()=>{$('lock').style.display='flex';$('pin').value='';$('lockError').textContent='';$('lockTitle').textContent='Espace verrouillé';$('lockText').textContent='Entre ton code personnel pour accéder à ton carnet de commandes.'};
-render();
+$('lockText').textContent='Connecte-toi pour accéder à ton carnet de commandes.';
+$('unlock').onclick=resumeSession;$('loginEmail').addEventListener('keydown',e=>{if(e.key==='Enter')sendLoginLink()});
+$('lockNow').onclick=()=>{$('lock').style.display='flex';$('lockError').textContent='';$('lockTitle').textContent='Espace verrouillé';$('lockText').textContent='Reprends ta session HEAVARIA.';$('unlock').textContent='Reprendre mon espace'};
+render();supabaseClient.auth.getSession().then(({data:{session}})=>{if(session)activateSession(session)});supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session)activateSession(session)});
 </script></body></html>
