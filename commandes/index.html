@@ -29,7 +29,7 @@ footer{color:var(--muted);font-size:10px;margin-top:28px}
 <header><div class="brand"><div class="monogram">H</div><div><div class="wordmark">HEAVARIA</div><div class="submark">Art · Atelier · Création</div></div></div><div class="header-right"><span>Carnet privé de l'atelier</span><button class="btn small" id="lockNow">Verrouiller</button></div><a class="heavaria-admin-link" href="https://heavariapro-lab.github.io/heavaria/admin/" aria-label="Ouvrir le site admin général HEAVARIA">⚙ Admin général</a></header>
 <div class="print-title eyebrow">HEAVARIA · Carnet de commandes</div>
 <h1>Le carnet de l'atelier</h1><p class="lead">Un espace pour suivre chaque création, chaque réservation et chaque envoi.</p>
-<nav class="tabs"><button class="tab active" data-view="dashboard">Vue d'ensemble</button><button class="tab" data-view="orders">Commandes</button><button class="tab" data-view="reservations">Réservations</button><button class="tab" data-view="completed">Commandes terminées <span id="completedCount"></span></button><button class="tab" data-view="cancelled">Annulations <span id="cancelCount"></span></button></nav>
+<nav class="tabs"><button class="tab active" data-view="dashboard">Vue d'ensemble</button><button class="tab" data-view="orders">Commandes</button><button class="tab" data-view="reservations">Réservations</button><button class="tab" data-view="completed">Commandes terminées <span id="completedCount"></span></button><button class="tab" data-view="reviews">Avis clients</button><button class="tab" data-view="cancelled">Annulations <span id="cancelCount"></span></button></nav>
 <section class="view active" id="dashboard">
 <div class="eyebrow">Aujourd'hui, chez HEAVARIA</div><div class="stats">
 <div class="statcard"><span class="label">Commandes actives</span><strong id="statOrders">0</strong><small>À traiter ou en cours</small></div>
@@ -55,6 +55,10 @@ footer{color:var(--muted);font-size:10px;margin-top:28px}
 <section class="view" id="completed">
 <div class="toolbar"><div><h2>Historique des ventes</h2><p class="hint">Commandes terminées et entièrement payées, conservées ici.</p></div><div class="tools"><button class="btn warm" id="exportCompleted">Télécharger / imprimer l’historique</button></div></div>
 <div class="tablewrap"><table class="table"><thead><tr><th>Client</th><th>Création vendue</th><th>Vendu via / où</th><th>Date de commande</th><th>Prix de vente</th><th>Reçu</th><th>Terminée le</th><th>Fiche</th></tr></thead><tbody id="completedRows"></tbody></table><div class="empty" id="completedEmpty"><strong>Aucune vente terminée.</strong>Les commandes payées et terminées apparaîtront ici.</div></div>
+</section>
+<section class="view" id="reviews">
+<div class="toolbar"><div><h2>Avis clients</h2><p class="hint">Les avis sont rattachés aux commandes et synchronisés avec l’onglet Avis de l’administration générale.</p></div></div>
+<div class="tablewrap"><table class="table"><thead><tr><th>Client</th><th>Œuvre</th><th>Statut</th><th>Avis reçu</th><th>Action</th></tr></thead><tbody id="clientReviewRows"></tbody></table><div class="empty" id="clientReviewEmpty"><strong>Aucun avis enregistré.</strong>Les retours associés aux commandes apparaîtront ici.</div></div>
 </section>
 <section class="view" id="cancelled">
 <div class="toolbar"><div><h2>Commandes annulées</h2><p class="hint">Conservées pendant un mois, puis supprimées automatiquement de cet appareil.</p></div><div class="tools"><button class="btn warm" id="exportCancelled">Télécharger / imprimer les annulations</button></div></div>
@@ -136,7 +140,12 @@ function render(){
  $('cancelRows').innerHTML=data.cancelled.map(c=>'<tr><td><b>'+esc(fullName(c))+'</b></td><td>'+esc(c.artName)+'</td><td>'+dateFr(c.cancelledAt.slice(0,10))+'</td><td>'+esc(c.reason)+'</td><td>'+dateFr(dateAfterMonth(c.cancelledAt))+'</td></tr>').join('');
  $('cancelEmpty').style.display=data.cancelled.length?'none':'block';
  $('completedRows').innerHTML=data.completed.slice().sort((a,b)=>(b.completedAt||'').localeCompare(a.completedAt||'')).map(c=>'<tr><td><b>'+esc(fullName(c))+'</b></td><td>'+esc(c.artName)+'<span class="sub">'+esc(c.kind)+(c.lotId?' · 📦 Lot':'')+'</span></td><td>'+esc(c.channel)+(c.channelDetail?'<span class="sub">'+esc(c.channelDetail)+'</span>':'')+'</td><td>'+dateFr(c.orderDate)+'</td><td><b>'+euro(c.price)+'</b></td><td>'+euro(c.paidReceived??c.price)+'</td><td>'+dateFr((c.completedAt||'').slice(0,10))+'</td><td><button class="btn small warm" onclick="downloadCompletedSheet(\''+c.id+'\')">Télécharger la fiche</button></td></tr>').join('');$('completedEmpty').style.display=data.completed.length?'none':'block';
+ const reviewOrders=[...data.completed,...data.orders].filter(o=>String(o.clientReview||'').trim()||o.reviewStatus&&o.reviewStatus!=='À demander');
+ $('clientReviewRows').innerHTML=reviewOrders.map(o=>'<tr><td><b>'+esc(fullName(o))+'</b></td><td>'+esc(o.artName||'—')+'</td><td><select class="control" data-review-status="'+esc(o.id)+'"><option '+(o.reviewStatus==='À demander'?'selected':'')+'>À demander</option><option '+(o.reviewStatus==='Demande envoyée'?'selected':'')+'>Demande envoyée</option><option '+(o.reviewStatus==='Avis reçu'?'selected':'')+'>Avis reçu</option><option '+(o.reviewStatus==='Sans avis'?'selected':'')+'>Sans avis</option></select></td><td><textarea class="control" data-review-body="'+esc(o.id)+'" rows="2" placeholder="Avis du client…">'+esc(o.clientReview||'')+'</textarea></td><td><button class="btn small warm" type="button" data-review-save="'+esc(o.id)+'">Enregistrer</button></td></tr>').join('');
+ $('clientReviewEmpty').style.display=reviewOrders.length?'none':'block';
 }
+document.addEventListener('change',e=>{const el=e.target.closest('[data-review-status]');if(!el)return;const id=el.dataset.reviewStatus;const order=[...data.completed,...data.orders].find(x=>x.id===id);if(order){order.reviewStatus=el.value;save()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-review-save]');if(!b)return;const id=b.dataset.reviewSave,order=[...data.completed,...data.orders].find(x=>x.id===id);if(!order)return;const body=document.querySelector('[data-review-body="'+CSS.escape(id)+'"]');order.clientReview=body?.value.trim()||'';order.reviewStatus=document.querySelector('[data-review-status="'+CSS.escape(id)+'"]')?.value||order.reviewStatus||'À demander';save();});
 function downloadCompletedSheet(id){
  const selected=data.completed.find(x=>x.id===id);if(!selected)return;
  const items=selected.lotId?data.completed.filter(x=>x.lotId===selected.lotId):[selected];
@@ -153,8 +162,12 @@ function downloadCompletedSheet(id){
   doc.autoTable({startY:y,head:[['Création','Type','Prix','Reçu','Date']],body,styles:{font:'helvetica',fontSize:8,cellPadding:3,overflow:'linebreak'},headStyles:{fillColor:[238,232,220],textColor:[45,45,45]},columnStyles:{2:{halign:'right'},3:{halign:'right'}}});
   y=doc.lastAutoTable.finalY+14;if(y>265){doc.addPage();y=22}
   doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Total vente : '+euro(total),left,y);doc.text('Total reçu : '+euro(received),left,y+8);
+  y=doc.lastAutoTable.finalY+14;
+  items.forEach(item=>{if(y>258){doc.addPage();y=22}doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Avis client — '+String(item.artName||'Œuvre'),left,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(9);const status='Statut : '+String(item.reviewStatus||'À demander');doc.text(doc.splitTextToSize(status,right-left),left,y);y+=6;const review=String(item.clientReview||'Aucun avis communiqué.');const lines=doc.splitTextToSize(review,right-left);if(y+lines.length*5>270){doc.addPage();y=22}doc.text(lines,left,y);y+=lines.length*5+9});
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('Document généré depuis le carnet de commandes HEAVARIA.',left,285);
-  doc.save('HEAVARIA-fiche-'+(selected.lotId?'lot-':'commande-')+String(selected.id).slice(-8)+'.pdf');
+  const clean=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55)||'Sans-nom';
+  const client=clean(fullName(selected)),art=clean(items.map(x=>x.artName).join('-')),date=String(selected.completedAt||selected.orderDate||today()).slice(0,10);
+  doc.save(client+'-'+art+'-'+date+'.pdf');
  };
  if(window.jspdf?.jsPDF&&window.jspdf.jsPDF.API.autoTable){makePdf();return}
  const load=(src)=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=reject;document.head.appendChild(el)});
