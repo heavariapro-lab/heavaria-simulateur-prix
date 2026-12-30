@@ -1,0 +1,25 @@
+@media screen{
+html body.x3d{--paper:#0b0917;--paper2:#171232;--white:#1b1633;--soft:#211b3e;--ink:#f3eefc;--muted:#a79fc2;--line:rgba(190,170,255,.18);--accent:#f29ab8;--accent2:#6657c9;--blue:#9db4ff;--green:#8fd3a4;--red:#ff9a8f;--shadow:0 24px 60px rgba(0,0,0,.45);background:radial-gradient(90% 60% at 50% 0,#2a1c56,#0b0917 70%) fixed!important;color:var(--ink);color-scheme:dark}
+body.x3d:before{display:none}
+#x3dSky{position:fixed;inset:0;pointer-events:none;z-index:0}
+body.x3d>*:not(#x3dSky):not(.modal-backdrop):not(.lock){position:relative;z-index:1}
+.x3d header,.x3d .lead,.x3d .intro,.x3d .introbox{background:transparent!important;color:var(--ink)!important}
+.x3d .panel,.x3d .statcard,.x3d .stat,.x3d .reservation,.x3d .customer-group,.x3d .tablewrap,.x3d .results,.x3d .notice,.x3d .note,.x3d .tip,.x3d .breakdown,.x3d .modal,.x3d .lock-card{background:rgba(27,22,50,.78)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:20px!important;backdrop-filter:blur(14px)}
+.x3d .statcard,.x3d .stat,.x3d .reservation{transition:transform .18s ease-out,box-shadow .3s;background-image:radial-gradient(240px circle at var(--mx,-300px) var(--my,-300px),rgba(255,190,220,.2),transparent 65%)!important}
+.x3d .statcard:hover,.x3d .stat:hover,.x3d .reservation:hover{box-shadow:0 26px 55px rgba(90,50,190,.4)}
+.x3d input:not([type=checkbox]):not([type=radio]):not([type=range]),.x3d select,.x3d textarea{background:#141029!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:12px!important}
+.x3d button:not(.close){border-radius:999px;transition:transform .2s,box-shadow .2s}
+.x3d button:not(.close):hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(110,70,200,.4)}
+.x3d .btn:not(.primary),.x3d .tab:not(.active),.x3d .tag{background:rgba(52,42,92,.75)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.x3d .tab.active,.x3d .btn.primary{background:linear-gradient(100deg,#c2577f,#6657c9)!important;color:#fff!important;border-color:transparent!important}
+.x3d th,.x3d td{color:var(--ink);border-color:var(--line)!important;background:transparent!important}
+.x3d tbody tr{transition:background .2s}.x3d tbody tr:hover{background:rgba(140,120,255,.12)}
+.x3d h1{background:linear-gradient(100deg,#fff,#f7b4cd 40%,#9db4ff 70%,#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:x3dShine 9s linear infinite}
+.x3d h1 *{color:inherit!important}
+.x3d .active.view,.x3d .view.active,.x3d .panel.active{animation:x3dIn .6s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes x3dShine{to{background-position:-250% 0}}
+@keyframes x3dIn{from{opacity:0;transform:perspective(1000px) rotateX(-8deg) translateY(30px)}}
+@media(prefers-reduced-motion:reduce){.x3d *{animation:none!important;transition:none!important}}
+@media print{#x3dSky{display:none!important}}
+@media screen{.x3d .introbox *,.x3d .intro p{color:var(--muted)!important}.x3d .heavaria-admin-link{background:rgba(52,42,92,.85)!important;color:#fff!important;border-color:var(--line)!important}.x3d .lock{background:radial-gradient(90% 60% at 50% 30%,#2a1c56,#0b0917 75%)!important}}
