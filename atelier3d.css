@@ -23,3 +23,8 @@ body.x3d>*:not(#x3dSky):not(.modal-backdrop):not(.lock){position:relative;z-inde
 @media(prefers-reduced-motion:reduce){.x3d *{animation:none!important;transition:none!important}}
 @media print{#x3dSky{display:none!important}}
 @media screen{.x3d .introbox *,.x3d .intro p{color:var(--muted)!important}.x3d .heavaria-admin-link{background:rgba(52,42,92,.85)!important;color:#fff!important;border-color:var(--line)!important}.x3d .lock{background:radial-gradient(90% 60% at 50% 30%,#2a1c56,#0b0917 75%)!important}}
+.plus{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px;font-family:inherit}
+.plus>div{width:min(340px,calc(100vw - 28px));max-height:65vh;overflow:auto;background:#181430;color:#f3eefc;border:1px solid rgba(190,170,255,.25);border-radius:20px;padding:16px;box-shadow:0 24px 60px #0009;font-size:13px}.plus>div[hidden]{display:none}
+.plus p{border-top:1px solid rgba(190,170,255,.18);padding:10px 0;margin:0}.plus p b,.plus p small{display:block}.plus p.late small{color:#ff9a8f}
+.plus-tab,.plus-btn{border:0;border-radius:999px;background:linear-gradient(100deg,#c2577f,#6657c9);color:#fff;padding:11px 16px;cursor:pointer;font-weight:600}.plus-btn{margin:6px 6px 0 0;padding:7px 12px;font-size:12px}
+@media print{.plus{display:none}}
